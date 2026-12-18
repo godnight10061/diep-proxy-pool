@@ -1,0 +1,97 @@
+name: Check Diep.io Proxies
+
+on:
+  push:
+    paths:
+      - 'data.txt'
+      - 'scripts/**'
+      - '.github/workflows/check-proxies.yml'
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+  repository_dispatch:
+    types: [trigger-proxy-check]
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: check-proxies
+  cancel-in-progress: false
+
+jobs:
+  check-proxies:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Cache Playwright Chromium browser
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-chromium-${{ runner.os }}-ubuntu24-latest
+
+      - name: Install Playwright, PyYAML & Chromium
+        run: |
+          python3 -m pip install --quiet playwright pyyaml
+          if [ "${{ steps.pw-cache.outputs.cache-hit }}" != "true" ]; then
+            python3 -m playwright install chromium --with-deps
+          else
+            python3 -m playwright install-deps chromium
+          fi
+
+      - name: Cache Mihomo binary
+        id: mihomo-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/bin/mihomo
+          key: mihomo-linux-amd64-v1.19.34
+
+      - name: Install Mihomo (for Clash subscription verification)
+        if: steps.mihomo-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/.local/bin
+          curl -fsSL "https://github.com/MetaCubeX/mihomo/releases/download/v1.19.34/mihomo-linux-amd64-compatible-v1.19.34.gz" -o /tmp/mihomo.gz
+          gunzip -f /tmp/mihomo.gz
+          chmod +x /tmp/mihomo
+          mv /tmp/mihomo ~/.local/bin/mihomo
+
+      - name: Stage 1-4 - Fetch upstream lists & run stateful SOCKS5 probe
+        run: python3 scripts/check_proxies.py
+
+      - name: Stage 5 - Real headless Chromium E2E Diep.io verification
+        run: python3 scripts/verify_browser_e2e.py
+
+      - name: Stage 4b & 5b - Verify Clash subscription nodes (Mihomo + Browser E2E)
+        env:
+          CLASH_SUB_URL: ${{ secrets.CLASH_SUB_URL }}
+          MIHOMO_BIN: ${{ runner.home }}/.local/bin/mihomo
+        run: |
+          export MIHOMO_BIN="$HOME/.local/bin/mihomo"
+          python3 scripts/check_clash.py
+
+      - name: Commit processed_proxies.json & proxy_state.json if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add processed_proxies.json proxy_state.json
+          if git diff --cached --quiet; then
+            echo "No proxy list or state changes to commit."
+          else
+            git commit -m "Update browser-verified processed_proxies.json & proxy_state.json [skip ci]"
+            for i in 1 2 3; do
+              git pull --rebase origin main && git push && break
+              sleep 2
+            done
+          fi

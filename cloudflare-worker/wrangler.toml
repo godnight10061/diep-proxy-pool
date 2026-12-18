@@ -1,0 +1,6 @@
+name = "diep-proxy-pool-hourly-trigger"
+main = "trigger.js"
+compatibility_date = "2026-01-01"
+
+[triggers]
+crons = ["0 * * * *"]
