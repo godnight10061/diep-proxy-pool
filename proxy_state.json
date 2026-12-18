@@ -1,10 +1,10 @@
 {
-  "cycle": 374,
+  "cycle": 375,
   "checked": [],
-  "lastCompletedAt": "2026-12-18T10:54:15Z",
-  "totalData": 8675,
+  "lastCompletedAt": "2026-12-18T11:03:48Z",
+  "totalData": 8674,
   "checkedCount": 0,
-  "remaining": 8675,
+  "remaining": 8674,
   "upstreamCounts": {
     "proxifly/data.txt": 7163,
     "TheSpeedX/socks5.txt": 1275,
