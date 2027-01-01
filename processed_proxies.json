@@ -1,18 +1,18 @@
 {
-  "updatedAt": "2027-01-01T01:04:52Z",
+  "updatedAt": "2027-01-01T02:04:29Z",
   "probeTarget": "google:204 + diep.io + directory.diep.io + wss://sgp-1.diep.io/lobby/celestials-singapore-001 + browser-e2e",
-  "cycle": 747,
-  "totalInput": 9864,
-  "checkedSoFar": 9864,
+  "cycle": 748,
+  "totalInput": 9243,
+  "checkedSoFar": 9243,
   "remainingInCycle": 0,
-  "scannedThisRun": 9864,
+  "scannedThisRun": 9243,
   "stage4Count": 16,
   "liveCount": 0,
   "upstreamCounts": {
     "proxifly/data.txt": 8005,
-    "TheSpeedX/socks5.txt": 1666,
-    "monosans/socks5.txt": 21,
-    "zloi-user/socks5.txt": 0
+    "TheSpeedX/socks5.txt": 1050,
+    "monosans/socks5.txt": 10,
+    "zloi-user/socks5.txt": 4
   },
   "proxies": [],
   "browserTestedCount": 16,
