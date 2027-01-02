@@ -1,14 +1,14 @@
 {
-  "cycle": 780,
+  "cycle": 781,
   "checked": [],
-  "lastCompletedAt": "2027-01-02T06:04:24Z",
-  "totalData": 9931,
+  "lastCompletedAt": "2027-01-02T07:10:01Z",
+  "totalData": 9941,
   "checkedCount": 0,
-  "remaining": 9931,
+  "remaining": 9941,
   "upstreamCounts": {
     "proxifly/data.txt": 8099,
     "TheSpeedX/socks5.txt": 1634,
-    "monosans/socks5.txt": 19,
-    "zloi-user/socks5.txt": 3
+    "monosans/socks5.txt": 25,
+    "zloi-user/socks5.txt": 8
   }
 }
